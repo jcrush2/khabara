@@ -1,4 +1,10 @@
-name: Build Khabara APK
+- name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Assemble Debug APK (with stacktrace)
+        run: gradle assembleDebug --stacktrace --console=plain
 
 on:
   push:
