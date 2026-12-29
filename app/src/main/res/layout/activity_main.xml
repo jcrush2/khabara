@@ -6,7 +6,6 @@
     android:layout_height="match_parent"
     android:background="@color/surface_light">
 
-    <!-- Top bar with logo & navigation -->
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="0dp"

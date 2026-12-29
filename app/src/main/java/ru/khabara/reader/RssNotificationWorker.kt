@@ -7,7 +7,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.util.Xml
 import androidx.core.app.ActivityCompat
@@ -64,7 +63,7 @@ class RssNotificationWorker(
             readTimeout = 10_000
             setRequestProperty("User-Agent", "KhabaraReader/1.0")
         }
-        conn.inputStream.use { stream ->
+        return conn.inputStream.use { stream ->
             val parser = Xml.newPullParser()
             parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
             parser.setInput(stream, null)
@@ -110,7 +109,7 @@ class RssNotificationWorker(
                 }
                 eventType = parser.next()
             }
-            return result
+            result
         }
     }
 

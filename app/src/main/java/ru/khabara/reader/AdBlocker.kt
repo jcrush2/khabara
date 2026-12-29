@@ -11,9 +11,7 @@ object AdBlocker {
         "google-analytics.com",
         "analytics.google.com",
         "mc.yandex.ru",
-        "yandex.ru/metrika",
         "top-fwz1.mail.ru",
-        "vk.com/rtrg",
         "adfox.ru",
         "ads.yahoo.com",
         "criteo.com",
@@ -28,7 +26,7 @@ object AdBlocker {
 
     private val blockedPathKeywords = listOf(
         "/ads", "/adserver", "/banner", "/popunder", "/popup",
-        "/metrika", "/analytics", "/collect", "/beacon", "/pixel"
+        "/metrika", "/analytics", "/collect", "/beacon", "/pixel", "/rtrg"
     )
 
     fun isBlocked(url: String?): Boolean {
