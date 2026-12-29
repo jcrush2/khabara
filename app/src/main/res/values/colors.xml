@@ -1,0 +1,7 @@
+<resources>
+    <color name="brand_blue">#0095FF</color>
+    <color name="brand_blue_dark">#0072C6</color>
+    <color name="surface_light">#FFFFFF</color>
+    <color name="text_dark">#111827</color>
+    <color name="border_gray">#E5E7EB</color>
+</resources>
