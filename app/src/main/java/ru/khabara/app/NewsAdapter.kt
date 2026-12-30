@@ -60,6 +60,8 @@ class NewsAdapter(private val click: (NewsItem) -> Unit) :
             }
         }
         private val inputFormats = listOf(
+            SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss", Locale.US).apply { timeZone = HABAROVSK },
+            SimpleDateFormat("EEE, dd MMM yyyy HH:mm", Locale.US).apply { timeZone = HABAROVSK },
             SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss Z", Locale.US),
             SimpleDateFormat("EEE, dd MMM yyyy HH:mm Z", Locale.US),
             SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US),
@@ -73,7 +75,10 @@ class NewsAdapter(private val click: (NewsItem) -> Unit) :
 
         private fun formatDate(value: String): String {
             if (value.isBlank()) return ""
-            val text = value.trim()
+            val original = value.trim()
+            // RSS pubDate offsets such as +0300 are intentionally ignored:
+            // keep the clock time written in the feed and label it as Khabarovsk time.
+            val text = original.replace(Regex("\\s+[+-]\\d{4}$"), "")
             for (format in inputFormats) {
                 synchronized(format) {
                     val position = ParsePosition(0)
