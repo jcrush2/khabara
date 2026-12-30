@@ -62,11 +62,13 @@ class MainActivity : AppCompatActivity() {
         val newsListView = findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.newsList)
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val density = resources.displayMetrics.density
             val lp = toolbarView.layoutParams as android.view.ViewGroup.MarginLayoutParams
-            lp.topMargin = bars.top + (8 * resources.displayMetrics.density).toInt()
+            lp.topMargin = bars.top + (8 * density).toInt()
             toolbarView.layoutParams = lp
-            newsListView.setPadding(newsListView.paddingLeft, newsListView.paddingTop,
-                newsListView.paddingRight, bars.bottom + (12 * resources.displayMetrics.density).toInt())
+            val topContentInset = bars.top + toolbarView.layoutParams.height + (24 * density).toInt()
+            newsListView.setPadding(newsListView.paddingLeft, topContentInset,
+                newsListView.paddingRight, bars.bottom + (12 * density).toInt())
             insets
         }
         ViewCompat.requestApplyInsets(root)
