@@ -1,0 +1,10 @@
+<resources>
+    <color name="brand_blue">#52B6FF</color>
+    <color name="brand_blue_dark">#1689D8</color>
+    <color name="app_background">#101820</color>
+    <color name="card_background">#263442</color>
+    <color name="toolbar_background">#CC263442</color>
+    <color name="toolbar_stroke">#334C6070</color>
+    <color name="text_primary">#FFFFFFFF</color>
+    <color name="text_secondary">#D0DCE5</color>
+</resources>
