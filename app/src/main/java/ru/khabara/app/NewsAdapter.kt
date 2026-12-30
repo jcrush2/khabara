@@ -64,6 +64,8 @@ class NewsAdapter(private val click: (NewsItem) -> Unit) :
             SimpleDateFormat("EEE, dd MMM yyyy HH:mm Z", Locale.US),
             SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US),
             SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX", Locale.US),
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).apply { timeZone = HABAROVSK },
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS", Locale.US).apply { timeZone = HABAROVSK },
             SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply { timeZone = UTC },
             SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).apply { timeZone = HABAROVSK },
             SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = HABAROVSK }
