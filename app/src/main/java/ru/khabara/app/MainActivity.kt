@@ -84,7 +84,7 @@ class MainActivity : AppCompatActivity() {
             adapter = this@MainActivity.adapter
             setHasFixedSize(false)
             itemAnimator = null
-            setItemViewCacheSize(4)
+            setItemViewCacheSize(2)
         }
 
         swipe.setColorSchemeResources(R.color.brand_blue)
@@ -149,7 +149,7 @@ class MainActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle(R.string.about_title)
             .setIcon(R.drawable.logo_toolbar)
-            .setMessage("Хабара — Новости Хабаровска\nВерсия: 0.0.3\nРазработчик: Jcrush\n\nНовости загружаются из RSS-ленты Khabara.Ru.")
+            .setMessage("Хабара — Новости Хабаровска\nВерсия: 0.0.4\nРазработчик: Jcrush\n\nНовости загружаются из RSS-ленты Khabara.Ru.")
             .setPositiveButton("Открыть сайт") { _, _ ->
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://khabara.ru/")))
             }
