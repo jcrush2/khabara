@@ -119,11 +119,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun about() {
-        val version = BuildConfig.VERSION_NAME
         AlertDialog.Builder(this)
             .setTitle(R.string.about_title)
             .setIcon(R.drawable.logo_toolbar)
-            .setMessage("Хабара — Новости Хабаровска\nВерсия: $version\nРазработчик: Jcrush\n\nНовости загружаются из RSS-ленты Khabara.Ru.")
+            .setMessage("Хабара — Новости Хабаровска\nВерсия: 0.0.1\nРазработчик: Jcrush\n\nНовости загружаются из RSS-ленты Khabara.Ru.")
             .setPositiveButton("Открыть сайт") { _, _ ->
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://khabara.ru/")))
             }
