@@ -3,5 +3,5 @@
 <TextView android:id="@+id/newsTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="18sp" android:textStyle="bold" android:textColor="@color/text_primary" android:maxLines="4" android:ellipsize="end"/>
 <ImageView android:id="@+id/newsImage" android:layout_width="match_parent" android:layout_height="184dp" android:layout_marginTop="10dp" android:scaleType="centerCrop" android:contentDescription="Изображение новости" android:visibility="gone"/>
 <TextView android:id="@+id/newsSummary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:textSize="14sp" android:lineSpacingExtra="2dp" android:textColor="@color/text_secondary" android:maxLines="3" android:ellipsize="end"/>
-<TextView android:id="@+id/newsDate" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:textSize="12sp" android:textColor="@color/brand_blue"/>
+<TextView android:id="@+id/newsDate" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:textSize="12sp" android:textColor="@color/text_secondary"/>
 </LinearLayout></androidx.cardview.widget.CardView>
