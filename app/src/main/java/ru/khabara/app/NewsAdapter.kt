@@ -9,7 +9,9 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
+import java.text.ParsePosition
 import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
@@ -41,35 +43,47 @@ class NewsAdapter(private val click: (NewsItem) -> Unit) :
                     crossfade(false)
                     placeholder(R.drawable.news_placeholder)
                     error(R.drawable.news_placeholder)
-                    size(720, 420)
+                    size(480, 280)
+                    allowHardware(true)
                 }
             }
             itemView.setOnClickListener { click(news) }
         }
-
-        private fun formatDate(value: String): String {
-            if (value.isBlank()) return ""
-            for (pattern in DATE_PATTERNS) {
-                try {
-                    val parsed = SimpleDateFormat(pattern, Locale.US)
-                        .apply { timeZone = TimeZone.getTimeZone("UTC") }
-                        .parse(value) ?: continue
-                    return SimpleDateFormat("dd.MM.yyyy, HH:mm", Locale("ru", "RU"))
-                        .apply { timeZone = TimeZone.getTimeZone("Asia/Vladivostok") }
-                        .format(parsed)
-                } catch (_: Exception) { }
-            }
-            return value
-        }
     }
 
     companion object {
-        private val DATE_PATTERNS = listOf(
-            "EEE, dd MMM yyyy HH:mm:ss Z",
-            "yyyy-MM-dd'T'HH:mm:ssXXX",
-            "yyyy-MM-dd'T'HH:mm:ss'Z'",
-            "yyyy-MM-dd HH:mm:ss"
-        )
+        private val HABAROVSK = TimeZone.getTimeZone("Asia/Vladivostok")
+        private val UTC = TimeZone.getTimeZone("UTC")
+        private val outputFormat = ThreadLocal.withInitial {
+            SimpleDateFormat("dd.MM.yyyy, HH:mm", Locale("ru", "RU")).apply {
+                timeZone = HABAROVSK
+            }
+        }
+        private val inputFormats = listOf(
+            SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss Z", Locale.US),
+            SimpleDateFormat("EEE, dd MMM yyyy HH:mm Z", Locale.US),
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US),
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX", Locale.US),
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply { timeZone = UTC },
+            SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).apply { timeZone = HABAROVSK },
+            SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = HABAROVSK }
+        ).onEach { it.isLenient = false }
+
+        private fun formatDate(value: String): String {
+            if (value.isBlank()) return ""
+            val text = value.trim()
+            for (format in inputFormats) {
+                synchronized(format) {
+                    val position = ParsePosition(0)
+                    val parsed = format.parse(text, position)
+                    if (parsed != null && position.index == text.length) {
+                        return outputFormat.get()!!.format(Date(parsed.time))
+                    }
+                }
+            }
+            return text
+        }
+
         private val DIFF = object : DiffUtil.ItemCallback<NewsItem>() {
             override fun areItemsTheSame(old: NewsItem, new: NewsItem) = old.id == new.id
             override fun areContentsTheSame(old: NewsItem, new: NewsItem) = old == new
