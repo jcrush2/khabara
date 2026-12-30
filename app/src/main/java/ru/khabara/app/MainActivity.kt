@@ -1,4 +1,5 @@
 package ru.khabara.app
+
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -18,15 +19,119 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-class MainActivity:AppCompatActivity(){
- private lateinit var swipe:SwipeRefreshLayout;private lateinit var adapter:NewsAdapter;private lateinit var empty:View;private lateinit var emptyTitle:TextView;private lateinit var emptyMessage:TextView;private var loaded:List<NewsItem> = emptyList()
- private val permission=registerForActivityResult(ActivityResultContracts.RequestPermission()){ok->if(ok)Toast.makeText(this,"Уведомления включены",Toast.LENGTH_SHORT).show()}
- override fun onCreate(saved:Bundle?){super.onCreate(saved);setContentView(R.layout.activity_main);setSupportActionBar(findViewById<MaterialToolbar>(R.id.toolbar));swipe=findViewById(R.id.swipeRefresh);empty=findViewById(R.id.emptyState);emptyTitle=findViewById(R.id.emptyTitle);emptyMessage=findViewById(R.id.emptyMessage);adapter=NewsAdapter(::openArticle);findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.newsList).apply{layoutManager=LinearLayoutManager(this@MainActivity);adapter=this@MainActivity.adapter};swipe.setColorSchemeResources(R.color.brand_blue);swipe.setOnRefreshListener{refresh()};findViewById<MaterialButton>(R.id.retryButton).setOnClickListener{refresh()};findViewById<MaterialToolbar>(R.id.toolbar).setOnMenuItemClickListener{menu(it)};NewsNotifications.schedule(applicationContext);askPermission();refresh()}
- override fun onCreateOptionsMenu(menu:android.view.Menu):Boolean{menuInflater.inflate(R.menu.main_menu,menu);return true}
- private fun menu(item:MenuItem)=when(item.itemId){R.id.action_refresh->{refresh();true};R.id.action_about->{about();true};else->false}
- private fun refresh(){swipe.isRefreshing=true;lifecycleScope.launch{try{val news=RssRepository.load();loaded=news;adapter.submit(news);empty.visibility=if(news.isEmpty())View.VISIBLE else View.GONE;emptyTitle.text=if(news.isEmpty())"Пока нет новостей" else "";emptyMessage.text=if(news.isEmpty())"RSS-лента не содержит публикаций. Попробуйте позже." else ""}catch(e:Exception){if(loaded.isEmpty()){empty.visibility=View.VISIBLE;emptyTitle.text="Не удалось загрузить новости";emptyMessage.text="Проверьте подключение к интернету и попробуйте ещё раз."};Toast.makeText(this@MainActivity,"Ошибка загрузки RSS: ${e.localizedMessage?: "нет соединения"}",Toast.LENGTH_LONG).show()}finally{swipe.isRefreshing=false}}}
- private fun openArticle(n:NewsItem){try{startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(n.link)))}catch(_:Exception){Toast.makeText(this,"Не удалось открыть ссылку",Toast.LENGTH_SHORT).show()}}
- private fun about(){AlertDialog.Builder(this).setTitle(R.string.about_title).setIcon(R.drawable.logo_toolbar).setMessage(R.string.about_text).setPositiveButton("Открыть сайт"){_,_->startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://khabara.ru/")))}.setNegativeButton("Закрыть",null).show()}
- private fun askPermission(){if(Build.VERSION.SDK_INT>=33&&ContextCompat.checkSelfPermission(this,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)permission.launch(Manifest.permission.POST_NOTIFICATIONS)}
+
+class MainActivity : AppCompatActivity() {
+    private lateinit var swipe: SwipeRefreshLayout
+    private lateinit var adapter: NewsAdapter
+    private lateinit var empty: View
+    private lateinit var emptyTitle: TextView
+    private lateinit var emptyMessage: TextView
+    private var refreshJob: Job? = null
+    private var hasLoadedNews = false
+
+    private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) Toast.makeText(this, "Уведомления включены", Toast.LENGTH_SHORT).show()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
+        setSupportActionBar(toolbar)
+        supportActionBar?.setDisplayShowTitleEnabled(false)
+
+        swipe = findViewById(R.id.swipeRefresh)
+        empty = findViewById(R.id.emptyState)
+        emptyTitle = findViewById(R.id.emptyTitle)
+        emptyMessage = findViewById(R.id.emptyMessage)
+
+        adapter = NewsAdapter(::openArticle)
+        findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.newsList).apply {
+            layoutManager = LinearLayoutManager(this@MainActivity)
+            adapter = this@MainActivity.adapter
+            setHasFixedSize(false)
+            itemAnimator = null
+            setItemViewCacheSize(4)
+        }
+
+        swipe.setColorSchemeResources(R.color.brand_blue)
+        swipe.setOnRefreshListener(::refresh)
+        findViewById<MaterialButton>(R.id.retryButton).setOnClickListener { refresh() }
+        toolbar.setOnMenuItemClickListener(::menu)
+
+        NewsNotifications.schedule(applicationContext)
+        askNotificationPermission()
+        refresh()
+    }
+
+    override fun onDestroy() {
+        refreshJob?.cancel()
+        super.onDestroy()
+    }
+
+    override fun onCreateOptionsMenu(menu: android.view.Menu): Boolean {
+        menuInflater.inflate(R.menu.main_menu, menu)
+        return true
+    }
+
+    private fun menu(item: MenuItem): Boolean = when (item.itemId) {
+        R.id.action_refresh -> { refresh(); true }
+        R.id.action_about -> { about(); true }
+        else -> false
+    }
+
+    private fun refresh() {
+        if (refreshJob?.isActive == true) return
+        swipe.isRefreshing = true
+        refreshJob = lifecycleScope.launch {
+            try {
+                val news = RssRepository.load()
+                adapter.submitList(news)
+                hasLoadedNews = true
+                empty.visibility = if (news.isEmpty()) View.VISIBLE else View.GONE
+                if (news.isEmpty()) {
+                    emptyTitle.text = "Пока нет новостей"
+                    emptyMessage.text = "RSS-лента не содержит публикаций. Попробуйте позже."
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (!hasLoadedNews) {
+                    empty.visibility = View.VISIBLE
+                    emptyTitle.text = "Не удалось загрузить новости"
+                    emptyMessage.text = "Проверьте подключение к интернету и попробуйте ещё раз."
+                }
+            } finally {
+                swipe.isRefreshing = false
+            }
+        }
+    }
+
+    private fun openArticle(news: NewsItem) {
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(news.link))) }
+            .onFailure { Toast.makeText(this, "Не удалось открыть ссылку", Toast.LENGTH_SHORT).show() }
+    }
+
+    private fun about() {
+        val version = BuildConfig.VERSION_NAME
+        AlertDialog.Builder(this)
+            .setTitle(R.string.about_title)
+            .setIcon(R.drawable.logo_toolbar)
+            .setMessage("Хабара — Новости Хабаровска\nВерсия: $version\nРазработчик: Jcrush\n\nНовости загружаются из RSS-ленты Khabara.Ru.")
+            .setPositiveButton("Открыть сайт") { _, _ ->
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://khabara.ru/")))
+            }
+            .setNegativeButton("Закрыть", null)
+            .show()
+    }
+
+    private fun askNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
 }

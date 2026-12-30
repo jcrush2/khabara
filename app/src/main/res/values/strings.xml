@@ -1,1 +1,5 @@
-<resources><string name="app_name">Хабара</string><string name="about_title">О программе</string><string name="about_text">Хабара — программа с новостями Хабаровска с сайта Khabara.Ru. Новости загружаются из открытой RSS-ленты сайта.</string></resources>
+<resources>
+    <string name="app_name">Хабара</string>
+    <string name="about_title">О программе</string>
+    <string name="about_text">Хабара — Новости Хабаровска</string>
+</resources>
