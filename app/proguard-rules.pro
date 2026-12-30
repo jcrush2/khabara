@@ -1,1 +1,1 @@
--keep class ru.khabara.reader.** { *; }
+# No custom ProGuard rules are required for the initial release.

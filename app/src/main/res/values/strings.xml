@@ -1,9 +1,1 @@
-<resources>
-    <string name="app_name">Khabara</string>
-    <string name="action_back">Назад</string>
-    <string name="action_forward">Вперёд</string>
-    <string name="action_refresh">Обновить</string>
-    <string name="action_home">Главная</string>
-    <string name="rss_channel_name">Новости Khabara</string>
-    <string name="rss_channel_desc">Уведомления о новых публикациях из RSS</string>
-</resources>
+<resources><string name="app_name">Хабара</string><string name="about_title">О программе</string><string name="about_text">Хабара — программа с новостями Хабаровска с сайта Khabara.Ru. Новости загружаются из открытой RSS-ленты сайта.</string></resources>
