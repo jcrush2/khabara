@@ -37,5 +37,11 @@ object RssRepository {
  private fun absolute(s:String)=when {s.startsWith("//")->"https:$s";s.startsWith("/") ->"https://khabara.ru$s";else->s}
  private fun findImage(s:String):String?=listOf(Regex("<img[^>]+src=[\\\"']([^\\\"']+)[\\\"']",RegexOption.IGNORE_CASE),Regex("<(?:media:)?content[^>]+url=[\\\"']([^\\\"']+)[\\\"']",RegexOption.IGNORE_CASE),Regex("<(?:media:)?thumbnail[^>]+url=[\\\"']([^\\\"']+)[\\\"']",RegexOption.IGNORE_CASE)).firstNotNullOfOrNull{it.find(s)?.groupValues?.get(1)}
  private fun String.strip()=replace(Regex("<[^>]*>")," ").replace(Regex("\\s+")," ").trim()
- private fun String.unescape()=replace("&amp;","&",true).replace("&quot;","\\"",true).replace("&#39;","'",true).replace("&apos;","'",true).replace("&lt;","<",true).replace("&gt;",">",true)
+ private fun String.unescape(): String = this
+  .replace("&amp;", "&", ignoreCase = true)
+  .replace("&quot;", "\"" , ignoreCase = true)
+  .replace("&#39;", "'", ignoreCase = true)
+  .replace("&apos;", "'", ignoreCase = true)
+  .replace("&lt;", "<", ignoreCase = true)
+  .replace("&gt;", ">", ignoreCase = true)
 }
