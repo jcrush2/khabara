@@ -12,6 +12,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
@@ -38,6 +39,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, true)
         setContentView(R.layout.activity_main)
@@ -122,7 +124,7 @@ class MainActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle(R.string.about_title)
             .setIcon(R.drawable.logo_toolbar)
-            .setMessage("Хабара — Новости Хабаровска\nВерсия: 0.0.1\nРазработчик: Jcrush\n\nНовости загружаются из RSS-ленты Khabara.Ru.")
+            .setMessage("Хабара — Новости Хабаровска\nВерсия: 0.0.2\nРазработчик: Jcrush\n\nНовости загружаются из RSS-ленты Khabara.Ru.")
             .setPositiveButton("Открыть сайт") { _, _ ->
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://khabara.ru/")))
             }
