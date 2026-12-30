@@ -16,6 +16,9 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.ViewCompat
+import android.graphics.Color
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -41,12 +44,32 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
         super.onCreate(savedInstanceState)
-        WindowCompat.setDecorFitsSystemWindows(window, true)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
+        }
         setContentView(R.layout.activity_main)
 
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         setSupportActionBar(toolbar)
         supportActionBar?.setDisplayShowTitleEnabled(false)
+
+        val root = findViewById<View>(R.id.rootLayout)
+        val toolbarView = findViewById<MaterialToolbar>(R.id.toolbar)
+        val newsListView = findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.newsList)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val lp = toolbarView.layoutParams as android.view.ViewGroup.MarginLayoutParams
+            lp.topMargin = bars.top + (8 * resources.displayMetrics.density).toInt()
+            toolbarView.layoutParams = lp
+            newsListView.setPadding(newsListView.paddingLeft, newsListView.paddingTop,
+                newsListView.paddingRight, bars.bottom + (12 * resources.displayMetrics.density).toInt())
+            insets
+        }
+        ViewCompat.requestApplyInsets(root)
 
         swipe = findViewById(R.id.swipeRefresh)
         empty = findViewById(R.id.emptyState)
