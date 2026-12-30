@@ -55,7 +55,7 @@ class NewsAdapter(private val click: (NewsItem) -> Unit) :
         private val HABAROVSK = TimeZone.getTimeZone("Asia/Vladivostok")
         private val UTC = TimeZone.getTimeZone("UTC")
         private val outputFormat = ThreadLocal.withInitial {
-            SimpleDateFormat("dd.MM.yyyy, HH:mm", Locale("ru", "RU")).apply {
+            SimpleDateFormat("HH:mm, MMM yyyy", Locale("ru", "RU")).apply {
                 timeZone = HABAROVSK
             }
         }
@@ -79,7 +79,7 @@ class NewsAdapter(private val click: (NewsItem) -> Unit) :
                     val position = ParsePosition(0)
                     val parsed = format.parse(text, position)
                     if (parsed != null && position.index == text.length) {
-                        return outputFormat.get()!!.format(Date(parsed.time))
+                        return outputFormat.get()!!.format(Date(parsed.time)).replace(".", "").replace(Regex(", ([а-яё])")) { match -> ", " + match.groupValues[1].uppercase(Locale("ru", "RU")) }
                     }
                 }
             }
