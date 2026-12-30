@@ -24,7 +24,7 @@ object RssRepository {
             connectTimeout = 12_000
             readTimeout = 15_000
             instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "KhabaraAndroid/0.0.1")
+            setRequestProperty("User-Agent", "KhabaraAndroid/0.0.4")
             setRequestProperty("Accept", "application/rss+xml, application/xml, text/xml, */*")
         }
         try {
