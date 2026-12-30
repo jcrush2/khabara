@@ -82,7 +82,7 @@ object RssRepository {
                             val tag = parser.name.substringAfter(':').lowercase()
                             if ((tag == "item" || tag == "entry") && inItem) {
                                 val stableId = guid.ifBlank { link }.ifBlank { "$title|$pubDate" }
-                                if (title.isNotBlank() && link.startsWith("http")) {
+                                if (result.size < 50 && title.isNotBlank() && link.startsWith("http")) {
                                     result += NewsItem(
                                         stableId, title.unescapeHtml().stripHtml(),
                                         description.unescapeHtml().stripHtml(), link,
