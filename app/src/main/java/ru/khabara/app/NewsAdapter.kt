@@ -1,6 +1,5 @@
 package ru.khabara.app
 
-import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -55,9 +54,9 @@ class NewsAdapter(private val click: (NewsItem) -> Unit) :
                     val parsed = SimpleDateFormat(pattern, Locale.US)
                         .apply { timeZone = TimeZone.getTimeZone("UTC") }
                         .parse(value) ?: continue
-                    return DateUtils.getRelativeTimeSpanString(
-                        parsed.time, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS
-                    ).toString()
+                    return SimpleDateFormat("dd.MM.yyyy, HH:mm", Locale("ru", "RU"))
+                        .apply { timeZone = TimeZone.getTimeZone("Asia/Vladivostok") }
+                        .format(parsed)
                 } catch (_: Exception) { }
             }
             return value
