@@ -24,15 +24,21 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
 
-      - name: Install persistent signing key
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+      - name: Install persistent signing key (when configured)
+        id: signing
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        shell: bash
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > app/khabara-release.jks
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > app/khabara-release.jks
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Build stable signed release APK
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        if: steps.signing.outputs.configured == 'true'
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -40,11 +46,11 @@ jobs:
         run: gradle --no-daemon assembleRelease --stacktrace
 
       - name: Build debug APK (until signing secrets are configured)
-        if: ${{ secrets.KEYSTORE_BASE64 == '' }}
+        if: steps.signing.outputs.configured != 'true'
         run: gradle --no-daemon assembleDebug --stacktrace
 
       - name: Upload stable release APK
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        if: steps.signing.outputs.configured == 'true'
         uses: actions/upload-artifact@v5
         with:
           name: Khabara-0.0.3-release
@@ -53,7 +59,7 @@ jobs:
           retention-days: 30
 
       - name: Upload debug APK
-        if: ${{ secrets.KEYSTORE_BASE64 == '' }}
+        if: steps.signing.outputs.configured != 'true'
         uses: actions/upload-artifact@v5
         with:
           name: Khabara-0.0.3-debug-not-for-updates
