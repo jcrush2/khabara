@@ -36,6 +36,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var emptyMessage: TextView
     private var refreshJob: Job? = null
     private var hasLoadedNews = false
+    private var pendingNewsLink: String? = null
+    private var pendingNewsTitle: String? = null
 
     private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) Toast.makeText(this, "Уведомления включены", Toast.LENGTH_SHORT).show()
@@ -94,7 +96,42 @@ class MainActivity : AppCompatActivity() {
 
         NewsNotifications.schedule(applicationContext)
         askNotificationPermission()
+        handleNotificationIntent(intent)
         refresh()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleNotificationIntent(intent)
+    }
+
+    private fun handleNotificationIntent(source: Intent?) {
+        if (source?.action != NewsNotifications.ACTION_OPEN_NEWS) return
+        pendingNewsLink = source.getStringExtra(NewsNotifications.EXTRA_NEWS_LINK)
+            ?: source.dataString
+        pendingNewsTitle = source.getStringExtra(NewsNotifications.EXTRA_NEWS_TITLE)
+        scrollToPendingNews()
+    }
+
+    private fun scrollToPendingNews() {
+        val link = pendingNewsLink ?: return
+        if (!::adapter.isInitialized || adapter.currentList.isEmpty()) return
+
+        val index = adapter.currentList.indexOfFirst { news ->
+            news.link.equals(link, ignoreCase = true) ||
+                (!pendingNewsTitle.isNullOrBlank() && news.title.equals(pendingNewsTitle, ignoreCase = true))
+        }
+        if (index >= 0) {
+            findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.newsList)
+                .post { findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.newsList).smoothScrollToPosition(index) }
+            pendingNewsLink = null
+            pendingNewsTitle = null
+        } else {
+            Toast.makeText(this, "Новость уже отсутствует в RSS-ленте", Toast.LENGTH_SHORT).show()
+            pendingNewsLink = null
+            pendingNewsTitle = null
+        }
     }
 
     override fun onDestroy() {
@@ -119,7 +156,7 @@ class MainActivity : AppCompatActivity() {
         refreshJob = lifecycleScope.launch {
             try {
                 val news = RssRepository.load()
-                adapter.submitList(news)
+                adapter.submitList(news) { scrollToPendingNews() }
                 hasLoadedNews = true
                 empty.visibility = if (news.isEmpty()) View.VISIBLE else View.GONE
                 if (news.isEmpty()) {
