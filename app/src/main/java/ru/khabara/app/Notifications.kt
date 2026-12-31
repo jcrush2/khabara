@@ -17,11 +17,14 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import java.util.concurrent.TimeUnit
 object NewsNotifications {
+ const val ACTION_OPEN_NEWS = "ru.khabara.app.action.OPEN_NEWS"
+ const val EXTRA_NEWS_LINK = "ru.khabara.app.extra.NEWS_LINK"
+ const val EXTRA_NEWS_TITLE = "ru.khabara.app.extra.NEWS_TITLE"
  private const val CHANNEL="khabara_news";private const val WORK="khabara_rss_check"
  fun schedule(c:Context){createChannel(c);WorkManager.getInstance(c).enqueueUniquePeriodicWork(WORK,ExistingPeriodicWorkPolicy.UPDATE,PeriodicWorkRequestBuilder<RssCheckWorker>(15,TimeUnit.MINUTES).build())}
  fun createChannel(c:Context){if(Build.VERSION.SDK_INT>=26)c.getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(CHANNEL,"Новые новости",NotificationManager.IMPORTANCE_DEFAULT).apply{description="Новые публикации Khabara.Ru"})}
  fun show(c:Context,n:NewsItem){if(Build.VERSION.SDK_INT>=33&&ContextCompat.checkSelfPermission(c,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)return
-  val i=Intent(c,MainActivity::class.java).apply{action=Intent.ACTION_VIEW;data=android.net.Uri.parse(n.link);flags=Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP}
+  val i=Intent(c,MainActivity::class.java).apply{action=ACTION_OPEN_NEWS;data=android.net.Uri.parse(n.link);putExtra(EXTRA_NEWS_LINK,n.link);putExtra(EXTRA_NEWS_TITLE,n.title);flags=Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP}
   val p=PendingIntent.getActivity(c,n.id.hashCode(),i,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
   NotificationManagerCompat.from(c).notify(n.id.hashCode(),NotificationCompat.Builder(c,CHANNEL).setSmallIcon(R.drawable.ic_stat_news).setContentTitle(n.title).setContentText("Новая новость на Khabara.Ru").setStyle(NotificationCompat.BigTextStyle().bigText(n.description.ifBlank{n.title})).setContentIntent(p).setAutoCancel(true).build())
  }
