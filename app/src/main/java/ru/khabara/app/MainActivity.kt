@@ -97,7 +97,11 @@ class MainActivity : AppCompatActivity() {
         NewsNotifications.schedule(applicationContext)
         askNotificationPermission()
         handleNotificationIntent(intent)
-        refresh()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::swipe.isInitialized) refresh()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -186,7 +190,7 @@ class MainActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle(R.string.about_title)
             .setIcon(R.drawable.logo_toolbar)
-            .setMessage("Хабара — Новости Хабаровска\nВерсия: 0.0.6\nРазработчик: Jcrush\n\nНовости загружаются из RSS-ленты Khabara.Ru.")
+            .setMessage("Хабара — Новости Хабаровска\nВерсия: 0.0.7\nРазработчик: Jcrush\n\nНовости загружаются из RSS-ленты Khabara.Ru.")
             .setPositiveButton("Открыть сайт") { _, _ ->
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://khabara.ru/")))
             }
