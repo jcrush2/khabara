@@ -150,6 +150,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun menu(item: MenuItem): Boolean = when (item.itemId) {
         R.id.action_refresh -> { refresh(); true }
+        R.id.action_update_version -> {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/jcrush2/khabara/releases")))
+            true
+        }
         R.id.action_about -> { about(); true }
         else -> false
     }
